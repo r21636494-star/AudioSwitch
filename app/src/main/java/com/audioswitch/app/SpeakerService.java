@@ -9,6 +9,7 @@ public class SpeakerService extends Service {
  private AudioManager audio;
  private int oldMode;
  private boolean active;
+ public static volatile boolean running=false;
  private static final String CHANNEL="speaker";
  public IBinder onBind(Intent i){return null;}
  public int onStartCommand(Intent i,int flags,int id){
@@ -24,11 +25,13 @@ public class SpeakerService extends Service {
    if(!active){audio=getSystemService(AudioManager.class);oldMode=audio.getMode();active=true;}
    audio.setMode(AudioManager.MODE_IN_COMMUNICATION);
    audio.setSpeakerphoneOn(true);
+   running=true;
   }catch(Exception e){Log.e("AudioSwitch","Routing failed",e);stopSelf();}
   return START_NOT_STICKY;
  }
  public void onDestroy(){
   if(active && audio!=null){try{audio.setSpeakerphoneOn(false);audio.setMode(oldMode);}catch(Exception e){Log.e("AudioSwitch","Restore failed",e);}active=false;}
+  running=false;
   stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();
  }
 }
