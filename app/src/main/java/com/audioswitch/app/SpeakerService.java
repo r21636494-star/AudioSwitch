@@ -17,7 +17,6 @@ public class SpeakerService extends Service {
  public IBinder onBind(Intent i){return null;}
  public int onStartCommand(Intent i,int flags,int id){
   if(i!=null && "OFF".equals(i.getAction())){stopSelf();return START_NOT_STICKY;}
-  if(i==null){stopSelf();return START_NOT_STICKY;}
   NotificationManager nm=getSystemService(NotificationManager.class);
   nm.createNotificationChannel(new NotificationChannel(CHANNEL,"Speaker control",NotificationManager.IMPORTANCE_LOW));
   PendingIntent open=PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
@@ -36,8 +35,8 @@ public class SpeakerService extends Service {
     selectedCommunicationDevice=true;
    }else{audio.setSpeakerphoneOn(true);}
    running=true;
-  }catch(Exception e){Log.e("AudioSwitch","Routing failed",e);stopSelf();}
-  return START_NOT_STICKY;
+  }catch(Exception e){Log.e("AudioSwitch","Routing failed",e);stopSelf();return START_NOT_STICKY;}
+  return START_STICKY;
  }
  public void onDestroy(){
   if(active && audio!=null){try{if(Build.VERSION.SDK_INT >= 31 && selectedCommunicationDevice){audio.clearCommunicationDevice();selectedCommunicationDevice=false;}else{audio.setSpeakerphoneOn(false);}audio.setMode(oldMode);}catch(Exception e){Log.e("AudioSwitch","Restore failed",e);}active=false;}
